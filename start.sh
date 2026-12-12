@@ -89,8 +89,20 @@ if ! "$VENV_PYTHON" -c 'import fastapi, uvicorn, pydantic' >/dev/null 2>&1; then
   "$VENV_PYTHON" -m pip install -r "$ROOT_DIR/python-engine/requirements.txt"
 fi
 
+NEED_NPM_INSTALL=false
 if [[ ! -d "$ROOT_DIR/node_modules" ]]; then
-  echo "Installing Node.js dependencies..."
+  NEED_NPM_INSTALL=true
+else
+  for package in next react react-dom recharts react-is; do
+    if [[ ! -d "$ROOT_DIR/node_modules/$package" ]]; then
+      NEED_NPM_INSTALL=true
+      break
+    fi
+  done
+fi
+
+if [[ "$NEED_NPM_INSTALL" == true ]]; then
+  echo "Installing or updating Node.js dependencies..."
   npm install
 fi
 

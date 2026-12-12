@@ -11,8 +11,8 @@ A decision support system built with Next.js and Python. The application uses th
 - SAW calculation handled by a Python API
 - Decision, normalized, and weighted matrices
 - Ranking and CSV export
-- Animated interactive pie chart for live criterion weight distribution
-- Interactive animated ranking chart for preference score comparison
+- Recharts pie chart for live criterion weight distribution with animation and tooltips
+- Recharts ranking bar chart for preference score comparison with animation and selection
 - Browser storage to preserve workspace data after refresh
 - Black, gray, and white interface
 - One-command startup script for local development
