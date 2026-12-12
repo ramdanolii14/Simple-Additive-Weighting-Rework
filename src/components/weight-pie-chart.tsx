@@ -5,7 +5,6 @@ import {
   Cell,
   Pie,
   PieChart,
-  ResponsiveContainer,
   Tooltip
 } from "recharts";
 
@@ -52,56 +51,57 @@ export function WeightPieChart({ items }: { items: PieChartItem[] }) {
     <div className="weight-chart-layout">
       <div className="pie-chart-wrap">
         {isValid ? (
-          <ResponsiveContainer width="100%" height={270}>
-            <PieChart>
-              <Pie
-                data={chartData}
-                dataKey="value"
-                nameKey="label"
-                cx="50%"
-                cy="50%"
-                innerRadius={67}
-                outerRadius={108}
-                paddingAngle={2}
-                stroke="#ffffff"
-                strokeWidth={2}
-                isAnimationActive
-                animationDuration={850}
-                animationEasing="ease-out"
-                onMouseEnter={(_, index) => setHoveredId(chartData[index]?.id ?? null)}
-                onMouseLeave={() => setHoveredId(null)}
-                onClick={(_, index) => {
-                  const id = chartData[index]?.id;
-                  if (id) setSelectedId((current) => current === id ? null : id);
-                }}
-              >
-                {chartData.map((item) => (
-                  <Cell
-                    key={item.id}
-                    fill={item.color}
-                    cursor="pointer"
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                formatter={(value) => {
-                  const weight = Number(value);
-                  const percentage = total > 0 ? (weight / total) * 100 : 0;
-                  return [
-                    `${weight.toLocaleString("id-ID", { maximumFractionDigits: 4 })} (${percentage.toFixed(2)}%)`,
-                    "Bobot"
-                  ];
-                }}
-                contentStyle={{
-                  border: "1px solid #e4e4e7",
-                  borderRadius: "8px",
-                  fontSize: "11px",
-                  boxShadow: "0 8px 24px rgba(24,24,27,.08)"
-                }}
-                labelStyle={{ color: "#18181b", fontWeight: 700 }}
-              />
-            </PieChart>
-          </ResponsiveContainer>
+          <PieChart
+            responsive
+            style={{ width: "100%", height: "100%" }}
+          >
+            <Pie
+              data={chartData}
+              dataKey="value"
+              nameKey="label"
+              cx="50%"
+              cy="50%"
+              innerRadius={67}
+              outerRadius={108}
+              paddingAngle={2}
+              stroke="#ffffff"
+              strokeWidth={2}
+              isAnimationActive
+              animationDuration={850}
+              animationEasing="ease-out"
+              onMouseEnter={(_, index) => setHoveredId(chartData[index]?.id ?? null)}
+              onMouseLeave={() => setHoveredId(null)}
+              onClick={(_, index) => {
+                const id = chartData[index]?.id;
+                if (id) setSelectedId((current) => current === id ? null : id);
+              }}
+            >
+              {chartData.map((item) => (
+                <Cell
+                  key={item.id}
+                  fill={item.color}
+                  cursor="pointer"
+                />
+              ))}
+            </Pie>
+            <Tooltip
+              formatter={(value) => {
+                const weight = Number(value);
+                const percentage = total > 0 ? (weight / total) * 100 : 0;
+                return [
+                  `${weight.toLocaleString("id-ID", { maximumFractionDigits: 4 })} (${percentage.toFixed(2)}%)`,
+                  "Bobot"
+                ];
+              }}
+              contentStyle={{
+                border: "1px solid #e4e4e7",
+                borderRadius: "8px",
+                fontSize: "11px",
+                boxShadow: "0 8px 24px rgba(24,24,27,.08)"
+              }}
+              labelStyle={{ color: "#18181b", fontWeight: 700 }}
+            />
+          </PieChart>
         ) : (
           <div className="pie-empty">
             <strong>Belum ada distribusi</strong>
