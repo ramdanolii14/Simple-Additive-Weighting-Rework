@@ -1,6 +1,7 @@
 "use client";
 
 import { PageHeading } from "@/components/page-heading";
+import { WeightPieChart } from "@/components/weight-pie-chart";
 import { useWorkspace } from "@/components/workspace-provider";
 
 export default function WeightsPage() {
@@ -36,6 +37,10 @@ export default function WeightsPage() {
           <div><span>Total bobot input</span><strong>{total.toLocaleString("id-ID", { maximumFractionDigits: 4 })}</strong></div>
           <div><span>Jumlah bobot normalisasi</span><strong className={valid ? "text-success" : "text-danger"}>{valid ? "100.00%" : "Belum valid"}</strong></div>
         </div>
+      </section>
+      <section className="surface-card chart-surface">
+        <div className="card-heading"><div><h2>Visualisasi persentase bobot</h2><p>Distribusi setiap kriteria dari total bobot, diperbarui langsung saat nilai berubah.</p></div><span className="subtle-tag">LIVE DISTRIBUTION</span></div>
+        <WeightPieChart items={criteria.map((criterion) => ({ id: criterion.id, label: criterion.name || "Kriteria tanpa nama", weight: criterion.weight }))} />
       </section>
       <div className="formula-card"><div><p className="eyebrow">NORMALISASI BOBOT</p><h3>wj = bobot kriteria / total seluruh bobot</h3><p>Bobot akan diubah menjadi proporsi dengan total 1. Matikan validasi total 100 untuk menggunakan skala bobot relatif lainnya.</p></div></div>
       <div className="page-actions"><span className="muted-text">Bobot nol diperbolehkan, tetapi total seluruh bobot harus lebih dari nol.</span><a className="button button-outline" href="/assessments">Lanjut ke penilaian <span aria-hidden="true">→</span></a></div>

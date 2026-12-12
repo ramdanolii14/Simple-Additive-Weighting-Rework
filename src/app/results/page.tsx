@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
 import { useWorkspace } from "@/components/workspace-provider";
+import { RankingChart } from "@/components/ranking-chart";
 
 export default function ResultsPage() {
   const { criteria, scores, lastResult, ready } = useWorkspace();
