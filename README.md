@@ -13,6 +13,7 @@ A decision support system built with Next.js and Python. The application uses th
 - Ranking and CSV export
 - Browser storage to preserve workspace data after refresh
 - Black, gray, and white interface
+- One-command startup script for local development
 
 ## Technology
 
@@ -28,7 +29,16 @@ A decision support system built with Next.js and Python. The application uses th
 
 ## Run locally
 
-Install the frontend dependencies:
+The startup script prepares the Python virtual environment, installs missing Python and Node.js dependencies, then starts both application services:
+
+```bash
+chmod +x start.sh
+./start.sh
+```
+
+Open `http://localhost:3000` in a browser. Press `Ctrl+C` to stop the services. Python API logs are stored in `.logs/python.log`.
+
+To start the services manually, install the frontend dependencies:
 
 ```bash
 npm install
@@ -53,8 +63,6 @@ Start the Next.js application in another terminal:
 ```bash
 npm run dev
 ```
-
-Open `http://localhost:3000` in a browser.
 
 The Next.js API uses `http://127.0.0.1:8001` by default. Set `PYTHON_API_URL` when the Python service runs at another address.
 
