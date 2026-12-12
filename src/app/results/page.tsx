@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageHeading } from "@/components/page-heading";
 import { useWorkspace } from "@/components/workspace-provider";
 import { RankingChart } from "@/components/ranking-chart";
+import { WeightPieChart } from "@/components/weight-pie-chart";
 
 export default function ResultsPage() {
   const { criteria, scores, lastResult, ready } = useWorkspace();
@@ -68,9 +69,9 @@ export default function ResultsPage() {
             })}</tbody></table></div>
           </section>
 
-          <section className="surface-card">
-            <div className="card-heading"><div><h2>Bobot normalisasi</h2><p>Bobot setelah dinormalisasi terhadap jumlah bobot input</p></div></div>
-            <div className="weight-result-grid">{lastResult.normalized_weights.map((weight, index) => <div className="weight-result" key={weight.criterion_id}><span>C{index + 1}</span><strong>{(weight.normalized_weight * 100).toFixed(2)}%</strong><small>{weight.name}</small></div>)}</div>
+          <section className="surface-card chart-surface">
+            <div className="card-heading"><div><h2>Bobot normalisasi</h2><p>Visualisasi proporsi setiap kriteria setelah bobot dinormalisasi terhadap jumlah bobot input.</p></div><span className="subtle-tag">WEIGHT DISTRIBUTION</span></div>
+            <WeightPieChart items={lastResult.normalized_weights.map((weight) => ({ id: weight.criterion_id, label: weight.name, weight: weight.normalized_weight }))} />
           </section>
 
           <MatrixResult title="Matriks keputusan (X)" subtitle="Nilai awal setiap alternatif" rows={lastResult.decision_matrix} criteria={criteria.map((item) => item.name)} />
