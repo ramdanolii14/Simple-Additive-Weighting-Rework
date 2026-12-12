@@ -6,7 +6,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis
@@ -31,75 +30,76 @@ const BAR_COLORS = [
 
 export function RankingChart({ items }: { items: RankingChartItem[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const chartHeight = Math.max(270, items.length * 48);
   const maxScore = Math.max(...items.map((item) => item.score), 0);
   const active = items.find((item) => item.id === selectedId) ?? items[0] ?? null;
 
   return (
     <div className="ranking-chart-layout">
-      <div className="ranking-chart">
-        <ResponsiveContainer width="100%" height={Math.max(270, items.length * 48)}>
-          <BarChart
-            data={items}
-            layout="vertical"
-            margin={{ top: 8, right: 26, bottom: 8, left: 8 }}
-            barCategoryGap="24%"
+      <div className="ranking-chart" style={{ height: chartHeight }}>
+        <BarChart
+          responsive
+          style={{ width: "100%", height: "100%" }}
+          data={items}
+          layout="vertical"
+          margin={{ top: 8, right: 26, bottom: 8, left: 8 }}
+          barCategoryGap="24%"
+        >
+          <CartesianGrid
+            horizontal={false}
+            stroke="#e4e4e7"
+            strokeDasharray="3 3"
+          />
+          <XAxis
+            type="number"
+            domain={[0, maxScore > 0 ? maxScore * 1.12 : 1]}
+            hide
+          />
+          <YAxis
+            type="category"
+            dataKey="name"
+            width={128}
+            axisLine={false}
+            tickLine={false}
+            tick={{ fill: "#52525b", fontSize: 10 }}
+          />
+          <Tooltip
+            cursor={{ fill: "#f4f4f5" }}
+            formatter={(value) => [
+              Number(value).toFixed(6),
+              "Nilai preferensi"
+            ]}
+            contentStyle={{
+              border: "1px solid #e4e4e7",
+              borderRadius: "8px",
+              fontSize: "11px",
+              boxShadow: "0 8px 24px rgba(24,24,27,.08)"
+            }}
+            labelStyle={{ color: "#18181b", fontWeight: 700 }}
+          />
+          <Bar
+            dataKey="score"
+            name="Nilai preferensi"
+            radius={[0, 6, 6, 0]}
+            maxBarSize={24}
+            isAnimationActive
+            animationDuration={900}
+            animationEasing="ease-out"
+            onClick={(_, index) => {
+              const id = items[index]?.id;
+              if (id) setSelectedId((current) => current === id ? null : id);
+            }}
           >
-            <CartesianGrid
-              horizontal={false}
-              stroke="#e4e4e7"
-              strokeDasharray="3 3"
-            />
-            <XAxis
-              type="number"
-              domain={[0, maxScore > 0 ? maxScore * 1.12 : 1]}
-              hide
-            />
-            <YAxis
-              type="category"
-              dataKey="name"
-              width={128}
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "#52525b", fontSize: 10 }}
-            />
-            <Tooltip
-              cursor={{ fill: "#f4f4f5" }}
-              formatter={(value) => [
-                Number(value).toFixed(6),
-                "Nilai preferensi"
-              ]}
-              contentStyle={{
-                border: "1px solid #e4e4e7",
-                borderRadius: "8px",
-                fontSize: "11px",
-                boxShadow: "0 8px 24px rgba(24,24,27,.08)"
-              }}
-              labelStyle={{ color: "#18181b", fontWeight: 700 }}
-            />
-            <Bar
-              dataKey="score"
-              name="Nilai preferensi"
-              radius={[0, 6, 6, 0]}
-              maxBarSize={24}
-              isAnimationActive
-              animationDuration={900}
-              animationEasing="ease-out"
-              onClick={(_, index) => {
-                const id = items[index]?.id;
-                if (id) setSelectedId((current) => current === id ? null : id);
-              }}
-            >
-              {items.map((item, index) => (
-                <Cell
-                  key={item.id}
-                  fill={BAR_COLORS[index % BAR_COLORS.length]}
-                  cursor="pointer"
-                  opacity={selectedId && selectedId !== item.id ? 0.45 : 1}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+            {items.map((item, index) => (
+              <Cell
+                key={item.id}
+                fill={BAR_COLORS[index % BAR_COLORS.length]}
+                cursor="pointer"
+                opacity={selectedId && selectedId !== item.id ? 0.45 : 1}
+              />
+            ))}
+          </Bar>
+        </BarChart>
       </div>
 
       <div className="ranking-chart-readout" aria-live="polite">
