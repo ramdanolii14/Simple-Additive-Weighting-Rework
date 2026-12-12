@@ -46,8 +46,35 @@ else
 fi
 
 if ! "$PYTHON_BIN" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)'; then
-  echo "Error: Python 3.12 or newer is required. Current version: $("$PYTHON_BIN" --version 2>&1)"
+  PYTHON_VERSION="$("$PYTHON_BIN" --version 2>&1)"
+  echo "Error: Python 3.12 or newer is required. Current version: $PYTHON_VERSION"
   exit 1
+fi
+
+VENV_PYTHON="$VENV_DIR/bin/python"
+RECREATE_VENV=false
+
+if [[ -d "$VENV_DIR" ]]; then
+  if [[ ! -x "$VENV_PYTHON" ]] || ! "$VENV_PYTHON" -m pip --version >/dev/null 2>&1; then
+    RECREATE_VENV=true
+  else
+    for launcher in pip uvicorn; do
+      launcher_path="$VENV_DIR/bin/$launcher"
+      if [[ -f "$launcher_path" ]]; then
+        shebang="$(head -n 1 "$launcher_path" 2>/dev/null || true)"
+        if [[ "$shebang" == '#!'* && "$shebang" != "#!$VENV_PYTHON" ]]; then
+          RECREATE_VENV=true
+          break
+        fi
+      fi
+    done
+  fi
+
+  if [[ "$RECREATE_VENV" == true ]]; then
+    echo "The Python virtual environment was moved or is invalid."
+    echo "Recreating .venv in: $ROOT_DIR"
+    rm -rf "$VENV_DIR"
+  fi
 fi
 
 if [[ ! -d "$VENV_DIR" ]]; then
@@ -56,11 +83,10 @@ if [[ ! -d "$VENV_DIR" ]]; then
 fi
 
 VENV_PYTHON="$VENV_DIR/bin/python"
-VENV_PIP="$VENV_DIR/bin/pip"
 
 if ! "$VENV_PYTHON" -c 'import fastapi, uvicorn, pydantic' >/dev/null 2>&1; then
   echo "Installing Python dependencies..."
-  "$VENV_PIP" install -r "$ROOT_DIR/python-engine/requirements.txt"
+  "$VENV_PYTHON" -m pip install -r "$ROOT_DIR/python-engine/requirements.txt"
 fi
 
 if [[ ! -d "$ROOT_DIR/node_modules" ]]; then
@@ -70,7 +96,7 @@ fi
 
 mkdir -p "$LOG_DIR"
 
-if curl --version >/dev/null 2>&1 && curl -fsS "${PYTHON_API_URL:-http://127.0.0.1:8001}/health" >/dev/null 2>&1; then
+if command -v curl >/dev/null 2>&1 && curl -fsS "${PYTHON_API_URL:-http://127.0.0.1:8001}/health" >/dev/null 2>&1; then
   echo "A Python calculation API is already responding at ${PYTHON_API_URL:-http://127.0.0.1:8001}."
 else
   if command -v ss >/dev/null 2>&1 && ss -ltn | grep -qE '[:.]8001[[:space:]]'; then
@@ -79,7 +105,7 @@ else
   fi
 
   echo "Starting Python calculation API..."
-  "$VENV_DIR/bin/uvicorn" main:app --app-dir "$ROOT_DIR/python-engine" --host 127.0.0.1 --port 8001 >"$LOG_DIR/python.log" 2>&1 &
+  "$VENV_PYTHON" -m uvicorn main:app --app-dir "$ROOT_DIR/python-engine" --host 127.0.0.1 --port 8001 >"$LOG_DIR/python.log" 2>&1 &
   PYTHON_PID=$!
 
   python_ready=false
