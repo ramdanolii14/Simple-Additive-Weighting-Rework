@@ -55,6 +55,11 @@ export default function ResultsPage() {
             <div className="winner-value"><strong>{lastResult.results[0].final_score.toFixed(6)}</strong><span>Nilai preferensi</span></div>
           </section>
 
+          <section className="surface-card chart-surface">
+            <div className="card-heading"><div><h2>Grafik nilai preferensi</h2><p>Perbandingan skor setiap alternatif pada hasil perhitungan SAW.</p></div><span className="subtle-tag">RANKING CHART</span></div>
+            <RankingChart items={lastResult.results.map((result) => ({ id: result.alternative_id, name: result.alternative_name, rank: result.rank, score: result.final_score }))} />
+          </section>
+
           <section className="surface-card">
             <div className="card-heading"><div><h2>Peringkat alternatif</h2><p>Urutan dari nilai preferensi tertinggi</p></div><span className="subtle-tag">RANKING</span></div>
             <div className="table-scroll"><table className="data-table ranking-table"><thead><tr><th>Peringkat</th><th>Alternatif</th><th>Nilai preferensi</th><th>Proporsi skor</th></tr></thead><tbody>{lastResult.results.map((result) => {
