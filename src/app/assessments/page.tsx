@@ -8,7 +8,7 @@ export default function AssessmentsPage() {
   const total = alternatives.length * criteria.length;
   const filled = alternatives.reduce((count, alternative) => count + criteria.filter((criterion) => {
     const score = Number(scores[alternative.id]?.[criterion.id]);
-    return Number.isFinite(score) && score > 0;
+    return Number.isInteger(score) && score >= 1 && score <= 5;
   }).length, 0);
 
   return (
@@ -16,7 +16,7 @@ export default function AssessmentsPage() {
       <PageHeading
         eyebrow="DATA PENILAIAN / 04"
         title="Penilaian alternatif"
-        description="Masukkan nilai setiap alternatif berdasarkan seluruh kriteria. Nilai harus berupa angka positif agar normalisasi SAW dapat dihitung."
+        description="Masukkan nilai setiap alternatif berdasarkan seluruh kriteria menggunakan skala 1 sampai 5."
       />
       <section className="surface-card">
         <div className="card-heading"><div><h2>Matriks keputusan</h2><p>Isi setiap sel dengan nilai yang sudah ditetapkan</p></div><span className="progress-count">{filled} / {total} terisi</span></div>
@@ -30,7 +30,7 @@ export default function AssessmentsPage() {
                 <tr key={alternative.id}>
                   <td className="matrix-alternative"><strong>{alternative.name || alternative.code}</strong><small>{alternative.code} {alternative.ecosystem ? `· ${alternative.ecosystem}` : ""}</small></td>
                   {criteria.map((criterion) => (
-                    <td key={criterion.id}><input className="field-input score-input" type="number" min="0.000000001" step="any" value={scores[alternative.id]?.[criterion.id] ?? ""} onChange={(event) => updateScore(alternative.id, criterion.id, event.target.value)} placeholder="Nilai" aria-label={`${alternative.name}, ${criterion.name}`} /></td>
+                    <td key={criterion.id}><input className="field-input score-input" type="number" min="1" max="5" step="1" value={scores[alternative.id]?.[criterion.id] ?? ""} onChange={(event) => updateScore(alternative.id, criterion.id, event.target.value)} placeholder="Nilai" aria-label={`${alternative.name}, ${criterion.name}`} /></td>
                   ))}
                 </tr>
               ))}</tbody>

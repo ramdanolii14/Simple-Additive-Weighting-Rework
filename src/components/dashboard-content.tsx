@@ -8,7 +8,7 @@ export function DashboardContent() {
   const filled = alternatives.reduce((count, alternative) => {
     return count + criteria.filter((criterion) => {
       const value = Number(scores[alternative.id]?.[criterion.id]);
-      return Number.isFinite(value) && value > 0;
+      return Number.isInteger(value) && value >= 1 && value <= 5;
     }).length;
   }, 0);
   const total = alternatives.length * criteria.length;

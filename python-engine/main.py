@@ -66,8 +66,8 @@ def calculate_saw(payload: SawRequest) -> dict:
         if len(alternative.scores) != len(criteria):
             raise ValueError(f"Jumlah nilai {alternative.name} tidak sesuai dengan jumlah kriteria.")
         for criterion, value in zip(criteria, alternative.scores):
-            if not isfinite(value) or value <= 0:
-                raise ValueError(f"Nilai {alternative.name} pada kriteria {criterion.name} harus lebih besar dari 0.")
+            if not isfinite(value) or not value.is_integer() or value < 1 or value > 5:
+                raise ValueError(f"Nilai {alternative.name} pada kriteria {criterion.name} harus berupa bilangan bulat dari 1 sampai 5.")
 
     total_weight = sum(item.weight for item in criteria)
     if not isfinite(total_weight) or total_weight <= 0:

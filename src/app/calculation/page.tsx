@@ -18,14 +18,14 @@ export default function CalculationPage() {
   const missingNames = criteria.some((item) => !item.name.trim()) || alternatives.some((item) => !item.name.trim());
   const missingScores = alternatives.some((alternative) => criteria.some((criterion) => {
     const value = Number(scores[alternative.id]?.[criterion.id]);
-    return !Number.isFinite(value) || value <= 0;
+    return !Number.isInteger(value) || value < 1 || value > 5;
   }));
   const canCalculate = ready && criteria.length > 0 && alternatives.length > 0 && validWeights && weightTotal > 0 && !missingNames && !missingScores;
 
   async function calculate() {
     setError("");
     if (!canCalculate) {
-      setError("Periksa kembali data alternatif, kriteria, bobot, dan nilai penilaian. Semua nama harus diisi, total bobot harus lebih dari nol, dan semua nilai harus berupa angka positif.");
+      setError("Periksa kembali data alternatif, kriteria, bobot, dan nilai penilaian. Semua nama harus diisi, total bobot harus valid, dan seluruh nilai harus berupa bilangan bulat 1 sampai 5.");
       return;
     }
 
@@ -76,7 +76,7 @@ export default function CalculationPage() {
             <ValidationItem label="Minimal satu kriteria" valid={criteria.length > 0} detail={`${criteria.length} kriteria`} />
             <ValidationItem label="Nama data terisi" valid={!missingNames && alternatives.length > 0 && criteria.length > 0} detail={missingNames ? "Ada nama yang belum diisi" : "Nama alternatif dan kriteria tersedia"} />
             <ValidationItem label="Total bobot lebih dari nol" valid={validWeights && weightTotal > 0} detail={`Total input: ${Number.isFinite(weightTotal) ? weightTotal.toLocaleString("id-ID", { maximumFractionDigits: 4 }) : "Tidak valid"}${requireWeight100 ? " / 100" : ""}` } />
-            <ValidationItem label="Seluruh nilai penilaian positif" valid={!missingScores && totalCellCount(alternatives.length, criteria.length) > 0} detail={`${validScoreCount(alternatives, criteria, scores)} / ${alternatives.length * criteria.length} nilai valid`} />
+            <ValidationItem label="Seluruh nilai berada pada skala 1 sampai 5" valid={!missingScores && totalCellCount(alternatives.length, criteria.length) > 0} detail={`${validScoreCount(alternatives, criteria, scores)} / ${alternatives.length * criteria.length} nilai valid`} />
           </div>
           {error ? <div className="alert alert-error" role="alert">{error}</div> : null}
           <button className="button button-dark button-wide" onClick={calculate} disabled={!canCalculate || busy}>
@@ -119,6 +119,6 @@ function validScoreCount(
 ) {
   return alternatives.reduce((count, alternative) => count + criteria.filter((criterion) => {
     const value = Number(scores[alternative.id]?.[criterion.id]);
-    return Number.isFinite(value) && value > 0;
+    return Number.isInteger(value) && value >= 1 && value <= 5;
   }).length, 0);
 }

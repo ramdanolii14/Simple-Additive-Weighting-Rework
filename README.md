@@ -70,7 +70,7 @@ Open `http://localhost:3000` after both services start.
 
 The initial workspace contains seven framework alternatives and five criteria from the project report. The proposed criterion weights are 25, 20, 25, 15, and 15. These weights are editable and are normalized automatically during calculation. The workspace also provides an optional validation that requires the input weight total to equal 100.
 
-Assessment values are intentionally empty. Enter validated data before calculating. The application requires positive assessment values because the SAW benefit and cost normalization formulas use division by the maximum or by each alternative value. The default workspace requires a total input weight of 100. This validation can be disabled on the weights page.
+Assessment values are intentionally empty. Enter validated integer ratings from 1 to 5 before calculating. The same scale is validated by both the frontend and Python calculation service. The default workspace requires a total input weight of 100. This validation can be disabled on the weights page.
 
 ## SAW formulas
 
