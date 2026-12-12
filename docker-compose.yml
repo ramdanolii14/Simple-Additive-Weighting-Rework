@@ -1,0 +1,19 @@
+services:
+  python-engine:
+    build:
+      context: ./python-engine
+    restart: unless-stopped
+    expose:
+      - "8001"
+
+  web:
+    build:
+      context: .
+    restart: unless-stopped
+    depends_on:
+      - python-engine
+    environment:
+      PYTHON_API_URL: http://python-engine:8001
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
